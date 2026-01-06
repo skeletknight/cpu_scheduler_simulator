@@ -30,3 +30,4 @@ class Process:
         self.response_time = -1
         self.completion_time = 0
         self.start_time = -1
+        self.missed_deadline = False  # for EDF deadline tracking

@@ -8,7 +8,7 @@ import os
 def run_simulation(algorithm, processes, quantum=None, num_cpus=1):
     sim = Simulator(algorithm, processes, quantum=quantum, num_cpus=num_cpus)
     completed, total_time, gantt = sim.run()
-    metrics = calculate_metrics(completed, total_time, num_cpus)
+    metrics = calculate_metrics(completed, total_time, num_cpus=num_cpus, algorithm=algorithm)
     return metrics, gantt
 
 def main():
@@ -39,10 +39,19 @@ def main():
 
     print(f"Metrics for {args.algorithm} ({args.num_cpus} CPUs):")
     for k, v in metrics.items():
-        print(f"  {k}: {v:.2f}")
+        if k in ['missed_pids']:  # Skip printing list
+            continue
+        print(f"  {k}: {v:.2f}" if isinstance(v, float) else f"  {k}: {v}")
 
-    os.makedirs('results', exist_ok=True)
-    # Note: plot_gantt not called/upgraded for multicore – per your request
+    # Deadline miss warning for EDF
+    if args.algorithm.upper() == "EDF":
+        misses = metrics.get('deadline_misses', 0)
+        if misses > 0:
+            print(f"\n!!! WARNING: {misses} process(es) MISSED their deadline!")
+            print(f"    Missed PIDs: {metrics.get('missed_pids', [])}")
+            print(f"    Miss rate: {metrics.get('deadline_miss_rate', 0):.2f}%")
+        else:
+            print("\nAll processes met their deadlines!")
 
 if __name__ == "__main__":
     main()

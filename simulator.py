@@ -212,4 +212,11 @@ class Simulator:
         p.completion_time = self.clock
         p.turnaround_time = self.clock - p.arrival_time
         p.waiting_time = p.turnaround_time - p.cpu_burst - p.io_burst
-        self.completed.append(p)
+
+        # Deadline miss detection — MUST check p.deadline is not None
+        p.missed_deadline = False
+        if p.deadline is not None:
+            if self.clock > p.deadline:
+                p.missed_deadline = True
+
+        self.completed.append(p)    
